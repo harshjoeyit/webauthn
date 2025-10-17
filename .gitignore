@@ -1,0 +1,167 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+.pnpm-debug.log
+
+# Vite / build outputs
+dist/
+.vite/
+build/
+out/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pids/
+*.pid
+
+# Env files
+.env
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.vscode/
+.idea/
+*.sublime-workspace
+
+# Go
+bin/
+vendor/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+coverage.out
+*.coverprofile
+
+# Database / local files
+passkey.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Coverage
+coverage/
+
+# Project subfolders
+/web-app/node_modules/
+/web-app/dist/
+/web-app/.vite/
+/web-app/build/
+/web-app/.env*
+
+/api/passkey.db
+/api/*.db
+/api/*.sqlite
+/api/*.sqlite3
+
+# Misc
+.cache/
+/.DS_Store
+# === Project .gitignore for passkey-auth ===
+
+### Node (web-app)
+# dependencies
+/web-app/node_modules/
+
+# build outputs and caches
+/web-app/dist/
+/web-app/.turbo/
+/web-app/.vite/
+/web-app/.next/
+/web-app/.vitepress/
+
+# local env files (may contain secrets)
+/web-app/.env
+/web-app/.env.*
+
+### Root / generic Node
+# node modules at root (if any)
+/node_modules/
+
+# build outputs
+/dist/
+/build/
+/.cache/
+
+### Go (api)
+# Binary artifacts
+/api/*.exe
+/api/*.exe~
+/api/*.dll
+/api/*.so
+/api/*.dylib
+
+# Test binary and coverage
+/api/*.test
+/api/coverage.out
+
+# Local DB / runtime files
+/api/passkey.db
+
+# Vendor directory (if used)
+/api/vendor/
+
+### Environment and secrets
+# common env files
+/.env
+/.env.local
+.env.*
+
+### IDE, editors and OS
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# VS Code
+/.vscode/
+
+# JetBrains
+*.iml
+/.idea/
+
+### Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+### Misc
+# Lockfiles: uncomment if you prefer to ignore lockfiles (usually keep them committed)
+# package-lock.json
+# pnpm-lock.yaml
+
+# Go build cache and tooling (local)
+# If you build binaries into /bin or similar, consider adding that path
+/bin/
+
+# Editor swap / temp files
+*~
+# Vim
+.swp
+
+# Coverage and test reports
+coverage/
+
+# Ensure we don't accidentally ignore files in the repo that should be kept
+# (If you want to ignore more specific files add them below)
