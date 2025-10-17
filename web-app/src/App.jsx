@@ -24,7 +24,8 @@ function App() {
 
     try {
       // Step 1: Get registration options from server
-      const options = await API.registerStart(username);
+      const {publicKey: options} = await API.registerStart(username);
+      console.log("Received registration options from server:", options);
 
       // Step 2: Create credential with WebAuthn
       const publicKeyOptions = {
@@ -60,7 +61,8 @@ function App() {
         type: credential.type,
       };
 
-      await API.registerFinish(username, credentialData);
+      const resp = await API.registerFinish(username, credentialData);
+      console.log("Registration response from server:", resp);
 
       setStatus({ 
         type: "success", 
@@ -89,12 +91,16 @@ function App() {
 
     try {
       // Step 1: Get authentication options from server
-      const options = await API.loginStart(username);
+      const {publicKey: options} = await API.loginStart(username);
+      console.log("Login start, received authentication options from server:", options);
 
       // Step 2: Get credential with WebAuthn
       const publicKeyOptions = {
         challenge: base64ToBuffer(options.challenge),
-        allowCredentials: options.allowCredentials,
+        allowCredentials: options.allowCredentials.map((cred) => ({
+          ...cred,
+          id: base64ToBuffer(cred.id),
+        })),
         timeout: options.timeout,
         userVerification: options.userVerification,
         rpId: options.rpId,
@@ -117,7 +123,8 @@ function App() {
         type: credential.type,
       };
 
-      await API.loginFinish(username, credentialData);
+      const resp = await API.loginFinish(username, credentialData);
+      console.log("Login finish, response from server:", resp);
 
       setStatus({ type: "success", message: `Welcome back, ${username}!` });
       setIsLoggedIn(true);

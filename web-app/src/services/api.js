@@ -1,77 +1,85 @@
-import { bufferToBase64, base64ToBuffer } from "../utils/webauthn";
+import { base64ToBuffer } from "../utils/webauthn";
 
-// Simulated backend API (will be replaced with real Go backend)
+// Backend base URL. Prefer Vite env variable if present.
+const BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
+
 export const API = {
+  // Begin registration on backend. Expects { username } JSON body and returns
+  // WebAuthn options. Caller converts base64 fields before calling navigator.
   async registerStart(username) {
-    const challenge = new Uint8Array(32);
-    crypto.getRandomValues(challenge);
+    const res = await fetch(`${BASE}/register/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ username }),
+    });
 
-    return {
-      challenge: bufferToBase64(challenge),
-      rp: {
-        name: "Passkey Demo",
-        id: window.location.hostname,
-      },
-      user: {
-        id: bufferToBase64(crypto.getRandomValues(new Uint8Array(16))),
-        name: username,
-        displayName: username,
-      },
-      pubKeyCredParams: [
-        { type: "public-key", alg: -7 }, // ES256
-        { type: "public-key", alg: -257 }, // RS256
-      ],
-      authenticatorSelection: {
-        authenticatorAttachment: "platform",
-        requireResidentKey: true,
-        residentKey: "required",
-        userVerification: "required",
-      },
-      timeout: 60000,
-      attestation: "none",
-    };
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(txt || "Failed to start registration");
+    }
+
+    return res.json();
   },
 
+  // Finish registration by sending the credential JSON to the backend.
   async registerFinish(username, credential) {
-    const stored = JSON.parse(sessionStorage.getItem("passkeys") || "{}");
-    stored[username] = {
-      credentialId: credential.id,
-      publicKey: credential.response.publicKey,
-      counter: 0,
-    };
-    sessionStorage.setItem("passkeys", JSON.stringify(stored));
-    return { success: true };
+    const res = await fetch(`${BASE}/register/finish?username=${encodeURIComponent(username)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(credential),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(txt || "Registration failed");
+    }
+
+    return res.json();
   },
 
+  // Begin authentication. Backend returns options where allowCredentials[].id
+  // is a base64 string — convert to ArrayBuffer for navigator.credentials.get
   async loginStart(username) {
-    const stored = JSON.parse(sessionStorage.getItem("passkeys") || "{}");
-    if (!stored[username]) {
-      throw new Error("User not found");
+    const res = await fetch(`${BASE}/login/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ username }),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(txt || "Failed to start login");
     }
 
-    const challenge = new Uint8Array(32);
-    crypto.getRandomValues(challenge);
+    const options = await res.json();
 
-    return {
-      challenge: bufferToBase64(challenge),
-      allowCredentials: [
-        {
-          type: "public-key",
-          id: base64ToBuffer(stored[username].credentialId),
-          transports: ["internal"],
-        },
-      ],
-      timeout: 60000,
-      userVerification: "required",
-      rpId: window.location.hostname,
-    };
+    if (options.allowCredentials && Array.isArray(options.allowCredentials)) {
+      options.allowCredentials = options.allowCredentials.map((cred) => ({
+        ...cred,
+        id: base64ToBuffer(cred.id),
+      }));
+    }
+
+    return options;
   },
 
-  async loginFinish(username) {
-    const stored = JSON.parse(sessionStorage.getItem("passkeys") || "{}");
-    if (!stored[username]) {
-      throw new Error("User not found");
+  // Finish login by sending the credential JSON to the backend for verification.
+  async loginFinish(username, credential) {
+    const res = await fetch(`${BASE}/login/finish?username=${encodeURIComponent(username)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(credential),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(txt || "Login failed");
     }
-    return { success: true };
+
+    return res.json();
   },
 };
